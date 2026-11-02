@@ -1,0 +1,37 @@
+{
+  "name": "kanava",
+  "productName": "Kanava",
+  "version": "0.1.0",
+  "description": "Kanava – IPTV-soitin työpöydälle (M3U, Xtream, XMLTV-EPG, VOD)",
+  "main": "src/main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "dependencies": {
+    "hls.js": "^1.5.20",
+    "mpegts.js": "^1.8.0"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "fi.kanava.player",
+    "productName": "Kanava",
+    "files": [
+      "src/**/*",
+      "node_modules/hls.js/dist/hls.min.js",
+      "node_modules/mpegts.js/dist/mpegts.js",
+      "package.json"
+    ],
+    "win": { "target": ["nsis", "portable"] },
+    "mac": { "target": ["dmg"], "category": "public.app-category.entertainment" },
+    "linux": { "target": ["AppImage", "deb"], "category": "AudioVideo" }
+  }
+}

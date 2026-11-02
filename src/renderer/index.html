@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data: blob:; media-src * blob: data:; connect-src *; worker-src 'self' blob:;" />
+  <title>Kanava</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <nav id="sidebar">
+      <div class="brand"><span class="brand-dot"></span>Kanava</div>
+      <div class="nav">
+        <button data-section="live"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM8 3l4 4 4-4"/></svg><span>Live-TV</span></button>
+        <button data-section="guide"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18M9 5v14"/></svg><span>Ohjelmaopas</span></button>
+        <button data-section="movies"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/></svg><span>Elokuvat</span></button>
+        <button data-section="series"><svg viewBox="0 0 24 24"><path d="M4 6h16v11H4zM8 21h8M12 17v4"/></svg><span>Sarjat</span></button>
+        <div class="nav-sep"></div>
+        <button data-section="favorites"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Suosikit</span></button>
+        <button data-section="continue"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-9-9"/></svg><span>Jatka katselua</span></button>
+      </div>
+      <div class="sidebar-bottom">
+        <button id="lockToggle" class="lock" title="Lapsilukko"><svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Lukittu</span></button>
+        <button data-section="settings"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2 2-.1-.1a1.6 1.6 0 0 0-2.7 1.1v.2h-2.8v-.2A1.6 1.6 0 0 0 9.5 18.8l-.1.1-2-2 .1-.1a1.6 1.6 0 0 0-1.1-2.7H6.2v-2.8h.2a1.6 1.6 0 0 0 1.1-2.7l-.1-.1 2-2 .1.1a1.6 1.6 0 0 0 2.7-1.1v-.2h2.8v.2a1.6 1.6 0 0 0 2.7 1.1l.1-.1 2 2-.1.1a1.6 1.6 0 0 0 1.1 2.7h.2v2.8h-.2a1.6 1.6 0 0 0-1.5 1z"/></svg><span>Asetukset</span></button>
+        <select id="sourceSelect" title="Soittolista"></select>
+      </div>
+    </nav>
+
+    <main id="main">
+      <section id="view-live" class="view">
+        <div class="col groups"><div class="col-head">Ryhmät</div><div class="list" id="liveGroups"></div></div>
+        <div class="col channels">
+          <div class="col-head"><input id="liveSearch" class="search" placeholder="Hae kanavaa…" /></div>
+          <div class="vlist" id="liveList"></div>
+        </div>
+        <div class="col stage-col">
+          <div id="livePlayerSlot" class="player-slot"></div>
+          <div id="liveInfo" class="live-info"></div>
+        </div>
+      </section>
+
+      <section id="view-guide" class="view">
+        <div class="guide-bar">
+          <select id="guideGroup"></select>
+          <div class="guide-day" id="guideDay"></div>
+          <button class="btn ghost" id="guideNow">Nyt</button>
+          <span class="muted" id="guideStatus"></span>
+        </div>
+        <div class="guide" id="guide"></div>
+      </section>
+
+      <section id="view-movies" class="view vod">
+        <div class="col groups"><div class="col-head">Kategoriat</div><div class="list" id="movieGroups"></div></div>
+        <div class="vod-main">
+          <div class="vod-head"><input id="movieSearch" class="search" placeholder="Hae elokuvaa…" /><select id="movieSort"><option value="default">Oletusjärjestys</option><option value="added">Uusimmat</option><option value="name">Nimi A–Ö</option><option value="rating">Arvosana</option></select></div>
+          <div class="poster-grid" id="movieGrid"></div>
+        </div>
+      </section>
+
+      <section id="view-series" class="view vod">
+        <div class="col groups"><div class="col-head">Kategoriat</div><div class="list" id="seriesGroups"></div></div>
+        <div class="vod-main">
+          <div class="vod-head"><input id="seriesSearch" class="search" placeholder="Hae sarjaa…" /><select id="seriesSort"><option value="default">Oletusjärjestys</option><option value="name">Nimi A–Ö</option><option value="rating">Arvosana</option></select></div>
+          <div class="poster-grid" id="seriesGrid"></div>
+        </div>
+      </section>
+
+      <section id="view-favorites" class="view page"><h1>Suosikit</h1><div id="favContent"></div></section>
+      <section id="view-continue" class="view page"><h1>Jatka katselua</h1><div id="continueContent"></div></section>
+      <section id="view-settings" class="view page"><h1>Asetukset</h1><div id="settingsContent"></div></section>
+
+      <div id="empty" class="empty hidden"></div>
+    </main>
+
+    <!-- Single player element; positioned over a slot (docked) or full window (theater). -->
+    <div id="player" class="hidden">
+      <video id="video" playsinline></video>
+      <div class="p-overlay" id="pOverlay">
+        <div class="p-top">
+          <div class="p-title" id="pTitle"></div>
+          <div class="p-badge" id="pBadge">LIVE</div>
+          <button class="icon" id="pClose" title="Sulje (Esc)">✕</button>
+        </div>
+        <div class="p-center" id="pCenter"></div>
+        <div class="p-bottom">
+          <input type="range" id="pSeek" min="0" max="1000" value="0" />
+          <div class="p-controls">
+            <button class="icon" id="pPlay" title="Toista/tauko (välilyönti)">❚❚</button>
+            <span class="p-time" id="pTime"></span>
+            <span class="spacer"></span>
+            <select id="pAudio" title="Ääniraita" class="hidden"></select>
+            <button class="icon" id="pMute" title="Mykistä (M)">🔊</button>
+            <input type="range" id="pVol" min="0" max="1" step="0.05" value="1" />
+            <button class="icon" id="pExternal" title="Avaa ulkoisessa soittimessa">⇱</button>
+            <button class="icon" id="pTheater" title="Teatteritila (T)">▭</button>
+            <button class="icon" id="pFull" title="Koko näyttö (F)">⛶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="../../node_modules/hls.js/dist/hls.min.js"></script>
+  <script src="../../node_modules/mpegts.js/dist/mpegts.js"></script>
+  <script src="util.js"></script>
+  <script src="vlist.js"></script>
+  <script src="player.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
